@@ -25,6 +25,7 @@ one team password (boards can have their own) and picks a display name.
 - **Follow-up**: a new board starts with an earlier board's action items copied into *From last retro*
   (pick the board when creating it, defaults to the newest board of the same team; or import selected cards later).
 - **Cards**: add with Enter, inline edit, delete, author shown on the card.
+- **Copy** a card's text to the clipboard, including merged cards.
 - **Drag & drop**: reorder inside a column, move between columns, or drop a card on top of another
   card to **merge** them (votes and reactions follow). Merged cards can be split again.
 - **Voting** with a max number of votes per person (default 6), remove your vote again.

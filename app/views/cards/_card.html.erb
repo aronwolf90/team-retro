@@ -65,19 +65,22 @@
         <% end %>
       </span>
 
-      <details class="menu reaction-picker" data-keep-state id="picker-<%= dom_id(card) %>" data-controller="picker" data-action="turbo:submit-end->picker#close">
-        <summary class="icon-btn" title="React with an emoji">😀</summary>
-        <div class="menu__body menu__body--row reaction-picker__body">
-          <% Reaction::EMOJIS.each do |emoji| %>
-            <%= button_to emoji, card_reactions_path(card, emoji: emoji), method: :post, class: "reaction-picker__emoji" %>
-          <% end %>
-        </div>
-      </details>
+      <span class="card__actions">
+        <details class="menu reaction-picker" data-keep-state id="picker-<%= dom_id(card) %>" data-controller="picker" data-action="turbo:submit-end->picker#close">
+          <summary class="icon-btn" title="React with an emoji">😀</summary>
+          <div class="menu__body menu__body--row reaction-picker__body">
+            <% Reaction::EMOJIS.each do |emoji| %>
+              <%= button_to emoji, card_reactions_path(card, emoji: emoji), method: :post, class: "reaction-picker__emoji" %>
+            <% end %>
+          </div>
+        </details>
 
-      <% unless hidden %>
-        <button type="button" class="icon-btn" title="Edit card" data-action="editable#edit">✎</button>
-      <% end %>
-      <%= button_to "🗑️", card, method: :delete, class: "icon-btn icon-btn--danger", title: "Delete card", form: { data: { turbo_confirm: "Delete this card?" } } %>
+        <% unless hidden %>
+          <button type="button" class="icon-btn" title="Copy card text" data-controller="clipboard" data-clipboard-text-value="<%= card.visible_content_for(current_user_token) %>" data-action="clipboard#copy">📋</button>
+          <button type="button" class="icon-btn" title="Edit card" data-action="editable#edit">✎</button>
+        <% end %>
+        <%= button_to "🗑️", card, method: :delete, class: "icon-btn icon-btn--danger", title: "Delete card", form: { data: { turbo_confirm: "Delete this card?" } } %>
+      </span>
     </footer>
 
   </div>

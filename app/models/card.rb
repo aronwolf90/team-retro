@@ -34,6 +34,10 @@ class Card < ApplicationRecord
     [ content, *children.map(&:content) ].join("\n\n")
   end
 
+  def visible_content_for(token)
+    [ self, *children ].select { |card| !board.lane_hidden?(lane) || card.authored_by?(token) }.map(&:content).join("\n\n")
+  end
+
   def authored_by?(token)
     author_token.present? && author_token == token
   end

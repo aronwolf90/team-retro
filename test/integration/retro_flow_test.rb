@@ -170,6 +170,22 @@ class RetroFlowTest < ActionDispatch::IntegrationTest
     assert_select "input[name='board[hidden_lanes][]'][checked]", count: 0
   end
 
+  test "copying a card includes merged cards but never hidden ones" do
+    login
+    board = Board.create!(name: "Retro")
+    post board_cards_path(board), params: { card: { lane: "went_well", content: "Mine" } }
+    card = board.cards.last
+    card.merge!(board.cards.create!(lane: :went_well, content: "From Bob", author_token: "someone-else"))
+
+    get board_path(board)
+    assert_equal "Mine\n\nFrom Bob", css_select("[data-clipboard-text-value]").sole["data-clipboard-text-value"]
+
+    board.update!(hidden_lanes: [ "went_well" ])
+    get board_path(board)
+    assert_equal "Mine", css_select("[data-clipboard-text-value]").sole["data-clipboard-text-value"]
+    assert_no_match "From Bob", response.body
+  end
+
   test "resetting votes removes every vote on the board" do
     login
     board = Board.create!(name: "Retro", max_votes: 3)
