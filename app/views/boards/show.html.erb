@@ -1,6 +1,6 @@
 <% content_for :title, "#{@board.name} · Team Retro" %>
 <% content_for :body_class, "board-page" %>
-<%= turbo_stream_from @board %>
+<%= turbo_stream_from @board, channel: BoardChannel, data: { participant: @participant.signed_id } %>
 
 <div class="board" data-controller="board" data-board-move-url-value="<%= move_card_path(":id") %>" data-board-merge-url-value="<%= merge_card_path(":id") %>" data-board-sortable-value="<%= @board.sort_by == "order" %>">
   <div class="board__header">
@@ -21,6 +21,7 @@
 
       <%= render "boards/timer", board: @board %>
 
+      <%= render "boards/readiness", board: @board, participant: @participant, participants: @participants, all_ready: @all_ready %>
 
       <%= form_with model: @board, class: "inline-form", data: { controller: "autosubmit" } do |f| %>
         <%= f.select :sort_by, [ [ "Sort: manual order", "order" ], [ "Sort: most votes", "votes" ], [ "Sort: by author", "author" ] ], {}, class: "input input--sm", data: { action: "change->autosubmit#submit" }, "aria-label": "Sort cards" %>
@@ -51,8 +52,12 @@
     </div>
   </div>
 
+  <% if @all_ready %>
+    <p id="everyone-ready" class="banner banner--success" role="status">🎉 Everyone is ready!</p>
+  <% end %>
+
   <% if @board.any_lane_hidden? %>
-    <p class="banner" data-keep-state data-controller="dismissible" data-dismissible-key-value="hidden-cards-hint:<%= @board.id %>:<%= @board.hidden_lanes.sort.join(",") %>">🙈 Cards from other people are hidden in
+    <p id="hidden-cards-hint" class="banner" data-keep-state data-controller="dismissible" data-dismissible-key-value="hidden-cards-hint:<%= @board.id %>:<%= @board.hidden_lanes.sort.join(",") %>">🙈 Cards from other people are hidden in
       <strong><%= @board.columns.select { |c| @board.lane_hidden?(c[:key]) }.map { |c| c[:title] }.to_sentence %></strong>
       while everyone brainstorms. Use the eye button in a column header to reveal them.
       <button type="button" class="banner__close" aria-label="Close hint" title="Close hint" data-action="dismissible#dismiss">×</button></p>

@@ -1,5 +1,5 @@
 class BoardsController < ApplicationController
-  BOARD_ACTIONS = %i[show edit update destroy toggle_hidden reset_votes import import_action_items].freeze
+  BOARD_ACTIONS = %i[show edit update destroy toggle_hidden reset_votes reset_ready import import_action_items].freeze
 
   skip_before_action :require_login, only: BOARD_ACTIONS
   before_action :require_team_login, only: %i[new create]
@@ -22,6 +22,9 @@ class BoardsController < ApplicationController
   def show
     @columns = @board.columns.map { |column| [ column, @board.cards_in(column[:key]) ] }
     @votes_left = @board.votes_left_for(current_user_token)
+    @participant = @board.join!(current_user_token, current_user_name)
+    @participants = @board.participants.online.order(:created_at).to_a
+    @all_ready = @participants.any? && @participants.all?(&:ready?)
   end
 
   def new
@@ -66,6 +69,11 @@ class BoardsController < ApplicationController
   def reset_votes
     @board.reset_votes!
     redirect_to @board, notice: "All votes have been reset.", status: :see_other
+  end
+
+  def reset_ready
+    @board.reset_ready!
+    redirect_to @board, status: :see_other
   end
 
   def import

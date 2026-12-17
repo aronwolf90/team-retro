@@ -1,0 +1,17 @@
+<div class="readiness <%= "readiness--all" if all_ready %>" data-controller="readiness" data-readiness-all-ready-value="<%= all_ready %>">
+  <% if participant.ready? %>
+    <%= button_to "✅ I'm ready", board_readiness_path(board), method: :delete, class: "btn btn--sm btn--ready", title: "Click if you need more time", "aria-pressed": true %>
+  <% else %>
+    <%= button_to "I'm ready", board_readiness_path(board), method: :post, class: "btn btn--sm", "aria-pressed": false %>
+  <% end %>
+  <details class="menu" data-keep-state id="readiness-menu">
+    <summary class="btn btn--sm readiness__count" title="Who is ready?"><%= participants.count(&:ready?) %> / <%= participants.size %> ready</summary>
+    <div class="menu__body">
+      <% participants.each do |person| %>
+        <span class="readiness__person"><%= person.ready? ? "✅" : "⏳" %> <%= person.user_name %></span>
+      <% end %>
+      <hr>
+      <%= button_to "↺ Reset for everyone", reset_ready_board_path(board), method: :delete, class: "menu__item" %>
+    </div>
+  </details>
+</div>

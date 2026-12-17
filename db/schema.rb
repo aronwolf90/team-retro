@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_100425) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_131326) do
   create_table "boards", force: :cascade do |t|
     t.string "name", null: false
     t.integer "max_votes", default: 6, null: false
@@ -42,6 +42,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_100425) do
     t.index ["parent_id"], name: "index_cards_on_parent_id"
   end
 
+  create_table "participants", force: :cascade do |t|
+    t.integer "board_id", null: false
+    t.string "user_token", null: false
+    t.string "user_name"
+    t.boolean "ready", default: false, null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["board_id", "user_token"], name: "index_participants_on_board_id_and_user_token", unique: true
+  end
+
   create_table "reactions", force: :cascade do |t|
     t.integer "card_id", null: false
     t.string "emoji", null: false
@@ -64,6 +75,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_100425) do
 
   add_foreign_key "cards", "boards"
   add_foreign_key "cards", "cards", column: "parent_id"
+  add_foreign_key "participants", "boards"
   add_foreign_key "reactions", "cards"
   add_foreign_key "votes", "cards"
 end

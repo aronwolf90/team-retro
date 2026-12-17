@@ -10,11 +10,13 @@ Rails.application.routes.draw do
     member do
       patch :toggle_hidden
       delete :reset_votes
+      delete :reset_ready
       get :import
       post :import_action_items
     end
     resource :timer, only: %i[create update destroy], controller: "timers"
     resource :unlock, only: %i[new create]
+    resource :readiness, only: %i[create destroy]
 
     resources :cards, only: %i[create update destroy], shallow: true do
       member do

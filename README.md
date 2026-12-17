@@ -32,6 +32,8 @@ one team password (boards can have their own) and picks a display name.
 - **Board options**: hide other people's cards per column while brainstorming (eye button in the column header), hide vote counts,
   change max votes, sort by manual order or most votes.
 - **Timer** (1–15 min presets, +1 min, stop) shared with the whole team, beeps when done.
+- **I'm ready**: everyone with the board open can mark themselves as ready; a chime plays for the whole team
+  once everybody is. Reset it for the next round from the *ready* menu.
 - **Live updates**: every change is broadcast to everyone on the board via Turbo Streams.
 
 ## Running it

@@ -27,6 +27,7 @@ class Board < ApplicationRecord
   has_many :cards, dependent: :destroy
   has_many :votes, through: :cards
   has_many :reactions, through: :cards
+  has_many :participants, dependent: :delete_all
 
   # Optional team label, used to group boards on the dashboard.
   normalizes :team_name, with: ->(name) { name.squish.presence }
@@ -163,6 +164,21 @@ class Board < ApplicationRecord
 
   def votes_left_for(voter_token)
     [ max_votes - votes_used_by(voter_token), 0 ].max
+  end
+
+  def join!(user_token, user_name)
+    participants.find_or_create_by!(user_token: user_token) do |participant|
+      participant.assign_attributes(user_name: user_name, last_seen_at: Time.current)
+    end.tap do |participant|
+      participant.user_name = user_name
+      participant.last_seen_at = Time.current unless participant.online?
+      participant.save! if participant.changed?
+    end
+  end
+
+  def reset_ready!
+    participants.update_all(ready: false)
+    touch
   end
 
   def timer_running?

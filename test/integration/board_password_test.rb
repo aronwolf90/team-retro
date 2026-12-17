@@ -20,6 +20,9 @@ class BoardPasswordTest < ActionDispatch::IntegrationTest
     patch move_card_path(@card), params: { column: "to_improve", position: 0 }, as: :json
     delete card_path(@card)
     post board_timer_path(@secret, minutes: 5)
+    post board_readiness_path(@secret)
+    delete board_readiness_path(@secret)
+    delete reset_ready_board_path(@secret)
     delete board_path(@secret)
 
     assert @secret.reload.password_protected?
@@ -27,6 +30,7 @@ class BoardPasswordTest < ActionDispatch::IntegrationTest
     assert_equal "went_well", @card.reload.lane
     assert_equal 0, @card.votes.count + @card.reactions.count
     assert_nil @secret.timer_ends_at
+    assert_empty @secret.participants
   end
 
   test "the team list shows locked boards with a lock but no content" do

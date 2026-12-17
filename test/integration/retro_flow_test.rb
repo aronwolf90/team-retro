@@ -244,6 +244,43 @@ class RetroFlowTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "everyone on the board can mark themselves as ready" do
+    login
+    board = Board.create!(name: "Retro")
+    bob = board.participants.create!(user_token: "bob", user_name: "Bob", last_seen_at: Time.current)
+    board.participants.create!(user_token: "gone", user_name: "Gone", last_seen_at: 5.minutes.ago)
+    board.participants.create!(user_token: "nameless", last_seen_at: Time.current)
+
+    post board_readiness_path(board)
+    follow_redirect!
+    assert_select ".readiness__count", text: "1 / 2 ready"
+    assert_select "[data-readiness-all-ready-value=false]"
+
+    bob.update!(ready: true)
+    get board_path(board)
+    assert_select ".readiness__count", text: "2 / 2 ready"
+    assert_select "[data-readiness-all-ready-value=true]"
+    assert_select ".banner--success"
+
+    delete board_readiness_path(board)
+    follow_redirect!
+    assert_select ".readiness__count", text: "1 / 2 ready"
+
+    delete reset_ready_board_path(board)
+    follow_redirect!
+    assert_select ".readiness__count", text: "0 / 2 ready"
+  end
+
+  test "viewing a board again does not touch it" do
+    login
+    board = Board.create!(name: "Retro")
+    get board_path(board)
+
+    assert_no_changes -> { board.reload.updated_at } do
+      get board_path(board)
+    end
+  end
+
   private
 
   def login(name: "Sam")
